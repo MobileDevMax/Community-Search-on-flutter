@@ -1,0 +1,114 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(InterestCommunityApp());
+
+class InterestCommunityApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Community Search',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: CommunitySearchPage(),
+    );
+  }
+}
+
+class Community {
+  final String name;
+  final String description;
+  final List<String> interests;
+
+  Community({required this.name, required this.description, required this.interests});
+}
+
+class CommunitySearchPage extends StatefulWidget {
+  @override
+  _CommunitySearchPageState createState() => _CommunitySearchPageState();
+}
+
+class _CommunitySearchPageState extends State<CommunitySearchPage> {
+  final List<Community> allCommunities = [
+    Community(
+      name: 'Book Lovers',
+      description: 'A community for people who love reading books.',
+      interests: ['reading', 'books', 'literature'],
+    ),
+    Community(
+      name: 'Fitness Fans',
+      description: 'Join us to stay fit and healthy.',
+      interests: ['fitness', 'health', 'workout'],
+    ),
+    Community(
+      name: 'Travel Enthusiasts',
+      description: 'Share travel experiences and tips.',
+      interests: ['travel', 'adventure', 'destinations'],
+    ),
+    Community(
+      name: 'Music Makers',
+      description: 'A community for musicians and music fans.',
+      interests: ['music', 'instruments', 'songs'],
+    ),
+  ];
+
+  String searchQuery = '';
+
+  @override
+  Widget build(BuildContext context) {
+    List<Community> filteredCommunities = allCommunities.where((community) {
+      final queryLower = searchQuery.toLowerCase();
+      final nameLower = community.name.toLowerCase();
+      final descriptionLower = community.description.toLowerCase();
+      final interestsLower = community.interests.map((i) => i.toLowerCase()).toList();
+
+      return nameLower.contains(queryLower) ||
+          descriptionLower.contains(queryLower) ||
+          interestsLower.any((interest) => interest.contains(queryLower));
+    }).toList();
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Search Communities'),
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: TextField(
+              decoration: InputDecoration(
+                labelText: 'Search by interest or community name',
+                border: OutlineInputBorder(),
+                prefixIcon: Icon(Icons.search),
+              ),
+              onChanged: (value) {
+                setState(() {
+                  searchQuery = value;
+                });
+              },
+            ),
+          ),
+          Expanded(
+            child: filteredCommunities.isEmpty
+                ? Center(
+                    child: Text('No communities found.'),
+                  )
+                : ListView.builder(
+                    itemCount: filteredCommunities.length,
+                    itemBuilder: (context, index) {
+                      final community = filteredCommunities[index];
+                      return ListTile(
+                        title: Text(community.name),
+                        subtitle: Text(community.description),
+                        trailing: Icon(Icons.arrow_forward),
+                        onTap: () {
+                        },
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
